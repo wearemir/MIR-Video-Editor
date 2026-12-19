@@ -1,0 +1,22 @@
+{
+  "name": "mir-video-editor",
+  "version": "0.1.0",
+  "description": "MIR Video Editor - lightweight timeline video editor",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.mir.videoeditor",
+    "productName": "MIR Video Editor",
+    "files": ["electron/**/*", "src/**/*", "package.json"],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
