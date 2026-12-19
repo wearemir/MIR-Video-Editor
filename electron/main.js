@@ -37,6 +37,7 @@ ipcMain.handle('export-mp4', async (_event, payload) => {
   if (!fs.existsSync(ffmpeg)) throw new Error('FFmpeg was not found. Add ffmpeg.exe to the app bin folder (see README).');
   if (!clips.length) throw new Error('Add at least one video clip to the timeline.');
   const allInputs = [...clips, ...audioClips];
+  const outputDuration = clips.reduce((sum, clip) => sum + Math.max(.05, Number(clip.duration) || 0), 0);
   const args = [];
   allInputs.forEach(c => args.push('-i', c.path));
   const filters = [];
@@ -55,8 +56,8 @@ ipcMain.handle('export-mp4', async (_event, payload) => {
     filters.push(audioClips.map((_,j)=>`[a${j}]`).join('')+`amix=inputs=${audioClips.length}:duration=longest:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]`);
   }
   args.push('-filter_complex_threads','1','-filter_complex', filters.join(';'), '-map', '[outv]');
-  if (audioClips.length) args.push('-map','[aout]','-c:a','aac','-b:a','192k','-shortest');
-  args.push('-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart','-y',output);
+  if (audioClips.length) args.push('-map','[aout]','-c:a','aac','-b:a','192k');
+  args.push('-t',String(outputDuration),'-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart','-y',output);
   return await new Promise((resolve,reject)=>{
     const proc=spawn(ffmpeg,args);let stderr='';
     proc.stderr.on('data',d=>{
