@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MIR Video Editor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">MIR</div>
+  <div class="top-actions">
+    <button id="importBtn">＋ Import Media</button>
+    <button id="exportBtn" class="primary">Export MP4</button>
+  </div>
+</header>
+<main>
+  <aside class="media panel">
+    <div class="panel-title">MEDIA LIBRARY</div>
+    <div id="mediaList" class="media-list"><div class="empty">Import videos or audio to begin.</div></div>
+    <div class="hint">Supported imports include MP4, MOV, MKV, AVI, WebM and VOD (format-dependent).</div>
+  </aside>
+  <section class="workspace">
+    <div class="preview panel">
+      <div class="panel-title">PREVIEW</div>
+      <div class="screen">
+        <video id="preview" controls></video>
+        <div id="previewEmpty">Drop a clip onto the timeline<br><small>Preview appears here</small></div>
+      </div>
+      <div class="preview-meta"><span id="timecode">00:00:00</span><span>1920 × 1080 · 60 FPS max</span></div>
+    </div>
+    <div class="timeline panel">
+      <div class="timeline-head">
+        <div class="panel-title">TIMELINE</div>
+        <div class="tools">
+          <button id="splitBtn">Split at playhead</button>
+          <button id="deleteBtn">Delete selected</button>
+          <button id="zoomOut">−</button>
+          <button id="zoomIn">＋</button>
+        </div>
+      </div>
+      <div class="ruler" id="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span><span>00:50</span></div>
+      <div class="tracks">
+        <div class="track-labels"><div>VIDEO 1</div><div>AUDIO 1</div></div>
+        <div class="track-area" id="trackArea">
+          <div class="track video-track" id="videoTrack"><span class="drop-label">Drop video clips here</span></div>
+          <div class="track audio-track" id="audioTrack"><span class="drop-label">Drop audio clips here</span></div>
+          <div class="playhead" id="playhead"></div>
+        </div>
+      </div>
+      <div class="timeline-foot"><span>Drag media onto a track · Select a clip then Split or Delete</span><span id="status">Ready</span></div>
+    </div>
+  </section>
+  <aside class="properties panel">
+    <div class="panel-title">CLIP PROPERTIES</div>
+    <div id="propertiesBody" class="empty">Select a timeline clip to view its details.</div>
+    <div class="export-settings">
+      <div class="panel-title">EXPORT SETTINGS</div>
+      <label>Resolution<select disabled><option>1920 × 1080 (Full HD)</option></select></label>
+      <label>Frame rate<select id="fps"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
+      <label>Format<select disabled><option>MP4 · H.264</option></select></label>
+    </div>
+  </aside>
+</main>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
