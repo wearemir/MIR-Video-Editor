@@ -48,3 +48,11 @@ main{display:grid;grid-template-columns:230px minmax(450px,1fr) 230px;gap:12px;p
 .export-settings select{display:block;width:100%;margin-top:5px;padding:8px;background:#222;color:#ddd;border:1px solid #444;border-radius:4px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#eee;color:#111;padding:9px 14px;border-radius:5px;display:none;max-width:80%}
 @media(max-width:1100px){main{grid-template-columns:190px minmax(400px,1fr)}.properties{display:none}.brand{padding-left:0}}
+.clip{touch-action:none;user-select:none}
+.clip-name{display:block;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.trim-handle{position:absolute;top:0;bottom:0;width:7px;padding:0;border:0;border-radius:0;background:rgba(255,255,255,.22);opacity:.0;cursor:ew-resize}
+.clip:hover .trim-handle,.clip.selected .trim-handle{opacity:1}
+.trim-handle.left{left:0}.trim-handle.right{right:0}
+.prop-name{color:#eee;word-break:break-word;font-weight:bold;margin:8px 0}
+.prop-type,.prop-start,.prop-duration,.prop-source{color:#aaa;margin:10px 0}
+.prop-help{color:#777;line-height:1.5}
