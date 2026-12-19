@@ -29,7 +29,10 @@ ipcMain.handle('pick-media', async () => {
 });
 
 ipcMain.handle('export-mp4', async (_event, payload) => {
-  const { output, clips = [], audioClips = [], fps = 60 } = payload;
+  const { output, clips = [], audioClips = [], fps = 60, resolution = '1920x1080' } = payload;
+  const presets = { '1920x1080':[1920,1080], '1080x1920':[1080,1920], '1080x1080':[1080,1080] };
+  const [width,height] = presets[resolution] || presets['1920x1080'];
+  const safeFps = Number(fps) === 30 ? 30 : 60;
   const ffmpeg = path.join(process.resourcesPath || app.getAppPath(), 'bin', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
   if (!fs.existsSync(ffmpeg)) throw new Error('FFmpeg was not found. Add ffmpeg.exe to the app bin folder (see README).');
   if (!clips.length) throw new Error('Add at least one video clip to the timeline.');
@@ -40,20 +43,20 @@ ipcMain.handle('export-mp4', async (_event, payload) => {
   clips.forEach((c, i) => {
     const sourceIn = Math.max(0, Number(c.sourceIn) || 0);
     const duration = Math.max(.05, Number(c.duration) || 0);
-    filters.push(`[${i}:v:0]trim=start=${sourceIn}:duration=${duration},setpts=PTS-STARTPTS,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${fps},format=yuv420p[v${i}]`);
+    filters.push(`[${i}:v:0]trim=start=${sourceIn}:duration=${duration},setpts=PTS-STARTPTS,scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${safeFps},format=yuv420p[v${i}]`);
   });
   filters.push(clips.map((_,i)=>`[v${i}]`).join('')+`concat=n=${clips.length}:v=1:a=0[outv]`);
   if (audioClips.length) {
     audioClips.forEach((c,j)=>{
       const inputIndex=clips.length+j;
       const delay=Math.max(0,Math.round((Number(c.start)||0)*1000));
-      filters.push(`[${inputIndex}:a:0]atrim=start=${Math.max(0,Number(c.sourceIn)||0)}:duration=${Math.max(.05,Number(c.duration)||0)},asetpts=PTS-STARTPTS,adelay=${delay}|${delay},aresample=48000[a${j}]`);
+      filters.push(`[${inputIndex}:a:0]atrim=start=${Math.max(0,Number(c.sourceIn)||0)}:duration=${Math.max(.05,Number(c.duration)||0)},asetpts=PTS-STARTPTS,aresample=48000,adelay=${delay}:all=1[a${j}]`);
     });
-    filters.push(audioClips.map((_,j)=>`[a${j}]`).join('')+`amix=inputs=${audioClips.length}:duration=longest:dropout_transition=2[aout]`);
+    filters.push(audioClips.map((_,j)=>`[a${j}]`).join('')+`amix=inputs=${audioClips.length}:duration=longest:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]`);
   }
-  args.push('-filter_complex', filters.join(';'), '-map', '[outv]');
-  if (audioClips.length) args.push('-map','[aout]','-c:a','aac','-b:a','192k');
-  args.push('-c:v','libx264','-preset','veryfast','-crf','20','-movflags','+faststart','-y',output);
+  args.push('-filter_complex_threads','1','-filter_complex', filters.join(';'), '-map', '[outv]');
+  if (audioClips.length) args.push('-map','[aout]','-c:a','aac','-b:a','192k','-shortest');
+  args.push('-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart','-y',output);
   return await new Promise((resolve,reject)=>{
     const proc=spawn(ffmpeg,args);let stderr='';
     proc.stderr.on('data',d=>{
