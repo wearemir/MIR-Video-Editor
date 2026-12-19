@@ -1,0 +1,7 @@
+node_modules/
+dist/
+bin/ffmpeg.exe
+ffmpeg.zip
+ffmpeg-unpacked/
+*.log
+.DS_Store
