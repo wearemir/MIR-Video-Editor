@@ -1,25 +1,45 @@
 # MIR Video Editor
 
-A Windows desktop starter project for a simple timeline editor. It includes a dark MIR-style interface, media import, preview, drag/drop onto video/audio tracks, clip selection, split-at-playhead, delete, timeline zoom, and MP4 H.264 export through FFmpeg.
+MIR Video Editor is a Windows desktop starter editor built with Electron and FFmpeg.
 
-## Requirements
-- Windows 10 or 11
-- Node.js 20 or newer
-- FFmpeg build that includes ffmpeg.exe and the libx264 encoder
+## Current features
+- Dark MIR-branded editing interface.
+- Import common video/audio formats; `.vod` is offered in the picker, but decoding depends on the file's actual container/codec.
+- Media library and preview monitor.
+- Video and audio timeline tracks.
+- Drag media from the library onto the appropriate track.
+- Move timeline clips by dragging.
+- Trim clip start/end with the clip edge handles.
+- Split selected clips at the playhead.
+- Delete clips and zoom the timeline.
+- Preview seeks to the clip under the playhead and follows playback.
+- MP4/H.264 1080p export at 30 or 60 FPS.
+- Audio clips are mixed into the MP4 export.
 
-## Run in development
-1. Install Node.js.
-2. Clone this repository.
-3. Run npm install.
-4. Put ffmpeg.exe in a new bin folder beside package.json.
-5. Run npm start.
+## Build a Windows installer
+The GitHub Actions workflow `.github/workflows/build-windows.yml` downloads an FFmpeg essentials build, packages it with the application, and creates a Windows NSIS installer on pushes to `main` or when manually dispatched.
 
-## Build Windows installer
-Run npm run dist. The installer will be created in dist/.
+After a successful workflow run:
+1. Open the repository's **Actions** tab.
+2. Open the **Build Windows installer** run.
+3. Download the `MIR-Video-Editor-Windows` artifact.
+
+## Run locally
+Requirements: Windows 10/11 and Node.js 20+.
+
+```powershell
+npm install
+# Place ffmpeg.exe in .\\bin\\ffmpeg.exe
+npm start
+```
+
+To package locally after placing FFmpeg in `bin`:
+
+```powershell
+npm run dist
+```
 
 ## Current limitations
-- This is an initial functional scaffold, not a finished non-linear editor.
-- Export currently concatenates video clips in timeline order and exports H.264 MP4 at 1080p. Audio-track mixing, trim handles, transitions, project save/load, proxy media, and robust render progress are planned next.
-- The .vod extension is included in the import picker, but .vod is not a single standardised container. Actual decoding depends on the codec/container used by the software that created it. FFmpeg support and a sample file will be needed to verify compatibility.
-- The preview uses the system Chromium media decoder, so a file may import but not preview if Chromium does not support its codec.
-- Packaged FFmpeg bundling and final installer verification are still required.
+This is an early version, not yet a production-grade nonlinear editor. Export currently concatenates video clips in timeline order, so timeline gaps are not preserved as black/silent gaps. Audio clips are delayed against the timeline start, but advanced mixing, fades, gain controls, transitions, project save/load, undo/redo, frame-accurate thumbnails, and robust render-time percentage estimates remain future work.
+
+The `.vod` extension is not a single universal video container. Listing it in the import dialog does not guarantee that every VOD file can be decoded. A representative sample and FFmpeg probe are required to verify a particular VOD source. The preview uses Chromium's media decoder, which may support fewer codecs than FFmpeg.
