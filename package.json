@@ -14,9 +14,22 @@
   "build": {
     "appId": "com.mir.videoeditor",
     "productName": "MIR Video Editor",
-    "files": ["electron/**/*", "src/**/*", "package.json"],
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "package.json"
+    ],
     "win": {
       "target": "nsis"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin",
+        "filter": [
+          "ffmpeg.exe"
+        ]
+      }
+    ]
   }
 }
