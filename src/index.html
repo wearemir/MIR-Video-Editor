@@ -8,7 +8,7 @@
 </head>
 <body>
 <header>
-  <div class="brand">MIR</div>
+  <div class="brand"><img src="assets/mir-logo.svg" alt="MIR"></div>
   <div class="top-actions">
     <button id="importBtn">＋ Import Media</button>
     <button id="exportBtn" class="primary">Export MP4</button>
@@ -27,7 +27,7 @@
         <video id="preview" controls></video>
         <div id="previewEmpty">Drop a clip onto the timeline<br><small>Preview appears here</small></div>
       </div>
-      <div class="preview-meta"><span id="timecode">00:00:00</span><span>1920 × 1080 · 60 FPS max</span></div>
+      <div class="preview-meta"><span id="timecode">00:00:00</span><span>Preview scales to fit · Export up to 1080p</span></div>
     </div>
     <div class="timeline panel">
       <div class="timeline-head">
@@ -37,6 +37,7 @@
           <button id="deleteBtn">Delete selected</button>
           <button id="zoomOut">−</button>
           <button id="zoomIn">＋</button>
+          <button id="fitBtn">Fit</button>
         </div>
       </div>
       <div class="ruler" id="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span><span>00:50</span></div>
@@ -56,7 +57,7 @@
     <div id="propertiesBody" class="empty">Select a timeline clip to view its details.</div>
     <div class="export-settings">
       <div class="panel-title">EXPORT SETTINGS</div>
-      <label>Resolution<select disabled><option>1920 × 1080 (Full HD)</option></select></label>
+      <label>Resolution<select id="resolution"><option value="1920x1080">Landscape · 1920 × 1080</option><option value="1080x1920" selected>Vertical · 1080 × 1920 (TikTok)</option><option value="1080x1080">Square · 1080 × 1080</option></select></label>
       <label>Frame rate<select id="fps"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
       <label>Format<select disabled><option>MP4 · H.264</option></select></label>
     </div>
