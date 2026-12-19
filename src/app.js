@@ -41,7 +41,7 @@ function fmt(s) {
 }
 function isAudio(name) { return /\.(mp3|wav|aac|m4a|ogg|flac)$/i.test(name); }
 function px(seconds) { return seconds * PX_PER_SECOND * zoom; }
-function durationAt(t) { return clips.filter(c => !c.audio).reduce((m,c) => Math.max(m,c.start+c.duration), 0); }
+function durationAt(t) { return clips.reduce((m,c) => Math.max(m,c.start+c.duration), 0); }
 function activeVideoAt(t) { return clips.filter(c => !c.audio && t >= c.start && t < c.start+c.duration).sort((a,b)=>b.start-a.start)[0]; }
 function setPlayhead(t, seekPreview = true) {
   playheadSeconds = Math.max(0, Math.min(t, Math.max(durationAt(t), 0)));
@@ -132,7 +132,7 @@ function addToTrack(index,track){
   const m=media[index];if(!m)return;const audio=isAudio(m.name);
   if((track==='audio')!==audio){toast(audio?'Audio files belong on the audio track.':'Video files belong on the video track.');return;}
   const end=clips.filter(c=>c.audio===audio).reduce((v,c)=>Math.max(v,c.start+c.duration),0);
-  clips.push({id:crypto.randomUUID(),path:m.path,url:m.url,name:m.name,start:end,duration:m.duration,sourceIn:0,audio});
+  clips.push({id:crypto.randomUUID(),path:m.path,url:m.url,name:m.name,start:end,duration:m.duration,sourceIn:0,sourceDuration:m.duration,thumbnail:m.thumbnail,audio});
   selected=clips[clips.length-1].id;renderTimeline();renderProperties();setPlayhead(end);fitTimeline();
 }
 ['videoTrack','audioTrack'].forEach(id=>{
