@@ -31,6 +31,6 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: MIR-Video-Editor-Windows
+          name: EXODUS-Video-Editor-Windows
           path: dist/*.exe
           if-no-files-found: error
