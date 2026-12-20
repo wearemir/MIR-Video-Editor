@@ -7,7 +7,8 @@ let win;
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1000, minHeight: 680,
-    backgroundColor: '#101010',
+    title: 'EXODUS Video Editor',
+    backgroundColor: '#090909',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   win.loadFile(path.join(__dirname, '..', 'src', 'index.html'));
@@ -62,7 +63,7 @@ ipcMain.handle('export-mp4', async (_event, payload) => {
     const proc=spawn(ffmpeg,args);let stderr='';
     proc.stderr.on('data',d=>{
       stderr=(stderr+d.toString()).slice(-12000);
-      const match=stderr.match(/time=\s*([0-9:.]+)/g);
+      const match=stderr.match(/time=\\s*([0-9:.]+)/g);
       if(match&&win)win.webContents.send('export-progress',match[match.length-1].replace('time=','').trim());
     });
     proc.on('error',reject);
@@ -70,6 +71,6 @@ ipcMain.handle('export-mp4', async (_event, payload) => {
   });
 });
 ipcMain.handle('save-export-path',async()=>{
-  const result=await dialog.showSaveDialog(win,{defaultPath:'MIR-Export.mp4',filters:[{name:'MP4 Video',extensions:['mp4']}]});
+  const result=await dialog.showSaveDialog(win,{defaultPath:'EXODUS-Export.mp4',filters:[{name:'MP4 Video',extensions:['mp4']}]});
   return result.canceled?null:result.filePath;
 });
