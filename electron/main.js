@@ -30,10 +30,11 @@ ipcMain.handle('pick-media', async () => {
 });
 
 ipcMain.handle('export-mp4', async (_event, payload) => {
-  const { output, clips = [], audioClips = [], fps = 60, resolution = '1920x1080' } = payload;
-  const presets = { '1920x1080':[1920,1080], '1080x1920':[1080,1920], '1080x1080':[1080,1080] };
+  const { output, clips = [], audioClips = [], fps = 30, resolution = '1920x1080', quality = 18 } = payload;
+  const presets = { '1920x1080':[1920,1080], '1080x1920':[1080,1920], '1080x1350':[1080,1350], '1080x1080':[1080,1080] };
   const [width,height] = presets[resolution] || presets['1920x1080'];
-  const safeFps = Number(fps) === 30 ? 30 : 60;
+  const safeFps = Number(fps) === 60 ? 60 : 30;
+  const crf = [16,18,20].includes(Number(quality)) ? Number(quality) : 18;
   const ffmpeg = path.join(process.resourcesPath || app.getAppPath(), 'bin', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
   if (!fs.existsSync(ffmpeg)) throw new Error('FFmpeg was not found. Add ffmpeg.exe to the app bin folder (see README).');
   if (!clips.length) throw new Error('Add at least one video clip to the timeline.');
@@ -57,8 +58,8 @@ ipcMain.handle('export-mp4', async (_event, payload) => {
     filters.push(audioClips.map((_,j)=>`[a${j}]`).join('')+`amix=inputs=${audioClips.length}:duration=longest:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]`);
   }
   args.push('-filter_complex_threads','1','-filter_complex', filters.join(';'), '-map', '[outv]');
-  if (audioClips.length) args.push('-map','[aout]','-c:a','aac','-b:a','192k');
-  args.push('-t',String(outputDuration),'-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart','-y',output);
+  if (audioClips.length) args.push('-map','[aout]','-c:a','aac','-b:a','320k','-ar','48000');
+  args.push('-t',String(outputDuration),'-c:v','libx264','-preset','medium','-profile:v','high','-crf',String(crf),'-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-movflags','+faststart','-y',output);
   return await new Promise((resolve,reject)=>{
     const proc=spawn(ffmpeg,args);let stderr='';
     proc.stderr.on('data',d=>{
