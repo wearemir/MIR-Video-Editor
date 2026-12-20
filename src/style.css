@@ -60,3 +60,5 @@ main{display:grid;grid-template-columns:minmax(180px,220px) minmax(0,1fr) minmax
 .prop-name{color:#eee;word-break:break-word;font-weight:bold;margin:8px 0}
 .prop-type,.prop-start,.prop-duration,.prop-source{color:#aaa;margin:10px 0}
 .prop-help{color:#777;line-height:1.5}
+
+.preset-info{margin-top:10px;padding:9px;background:#1c1c1c;border-left:2px solid var(--exodus-orange);color:#aaa;font-size:10px;line-height:1.5;border-radius:2px}.export-settings .panel-title{color:var(--exodus-orange)}.export-settings label{margin:9px 0}
