@@ -56,10 +56,15 @@
     <div class="panel-title">CLIP PROPERTIES</div>
     <div id="propertiesBody" class="empty">Select a timeline clip to view its details.</div>
     <div class="export-settings">
-      <div class="panel-title">EXPORT SETTINGS</div>
-      <label>Resolution<select id="resolution"><option value="1920x1080">Landscape · 1920 × 1080</option><option value="1080x1920" selected>Vertical · 1080 × 1920 (TikTok)</option><option value="1080x1080">Square · 1080 × 1080</option></select></label>
-      <label>Frame rate<select id="fps"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
-      <label>Format<select disabled><option>MP4 · H.264</option></select></label>
+      <div class="panel-title">SOCIAL EXPORT PRESETS</div>
+      <label>Platform preset<select id="platformPreset">
+        <optgroup label="Short-form vertical"><option value="tiktok">TikTok · 9:16</option><option value="instagramReels">Instagram Reels · 9:16</option><option value="instagramStories">Instagram Stories · 9:16</option><option value="youtubeShorts">YouTube Shorts · 9:16</option><option value="facebookReels">Facebook Reels · 9:16</option><option value="snapchat">Snapchat Spotlight · 9:16</option><option value="pinterest">Pinterest Video Pin · 9:16</option></optgroup>
+        <optgroup label="Feed & professional"><option value="instagramFeed">Instagram Feed · 4:5</option><option value="linkedin">LinkedIn · 16:9</option><option value="x">X · 16:9</option><option value="youtube">YouTube · 16:9</option><option value="facebookFeed">Facebook Feed · 16:9</option></optgroup>
+        <option value="custom">Custom settings</option></select></label>
+      <label>Resolution<select id="resolution"><option value="1920x1080">Landscape · 1920 × 1080</option><option value="1080x1920" selected>Vertical · 1080 × 1920</option><option value="1080x1350">Portrait · 1080 × 1350</option><option value="1080x1080">Square · 1080 × 1080</option></select></label>
+      <label>Frame rate<select id="fps"><option value="30" selected>30 FPS · Recommended</option><option value="60">60 FPS · Smooth motion</option></select></label>
+      <label>Encoding quality<select id="quality"><option value="18" selected>High quality · CRF 18</option><option value="16">Very high · CRF 16</option><option value="20">Smaller file · CRF 20</option></select></label>
+      <div id="presetInfo" class="preset-info">1080 × 1920 · 9:16 · H.264 MP4 · AAC 48 kHz</div>
     </div>
   </aside>
 </main>
