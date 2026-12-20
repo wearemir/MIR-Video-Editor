@@ -4,6 +4,30 @@ let pointerEdit = null, playbackTimer = null;
 const video = $('preview');
 const PX_PER_SECOND = 6;
 
+const SOCIAL_PRESETS = {
+  tiktok:{resolution:'1080x1920',fps:30,info:'Full-screen vertical · 1080p · 30 FPS baseline. Use 60 FPS for fast motion.'},
+  instagramReels:{resolution:'1080x1920',fps:30,info:'Reels · 9:16 · 1080p · 30 FPS. Keep key text clear of interface overlays.'},
+  instagramStories:{resolution:'1080x1920',fps:30,info:'Stories · 9:16 · 1080p · 30 FPS.'},
+  youtubeShorts:{resolution:'1080x1920',fps:30,info:'Shorts · 9:16 · 1080p · up to 60 FPS.'},
+  facebookReels:{resolution:'1080x1920',fps:30,info:'Reels · 9:16 · 1080p · 30 FPS baseline.'},
+  snapchat:{resolution:'1080x1920',fps:30,info:'Spotlight · 9:16 · 1080p · 30 FPS.'},
+  pinterest:{resolution:'1080x1920',fps:30,info:'Video Pin · vertical 9:16 · 1080p.'},
+  instagramFeed:{resolution:'1080x1350',fps:30,info:'Portrait feed · 4:5 · 1080 × 1350 · 30 FPS.'},
+  linkedin:{resolution:'1920x1080',fps:30,info:'Professional feed · 16:9 · 1080p · 30 FPS.'},
+  x:{resolution:'1920x1080',fps:30,info:'X video · 16:9 · 1080p · 30 FPS. Account upload limits vary.'},
+  youtube:{resolution:'1920x1080',fps:30,info:'YouTube · 16:9 · 1080p · use 30 or 60 FPS to match source.'},
+  facebookFeed:{resolution:'1920x1080',fps:30,info:'Facebook feed · 16:9 · 1080p · 30 FPS.'}
+};
+function applySocialPreset(){
+  const key=$('platformPreset').value, p=SOCIAL_PRESETS[key];
+  if(p){$('resolution').value=p.resolution;$('fps').value=String(p.fps);$('presetInfo').textContent=p.info+'  ·  H.264 MP4 / AAC 48 kHz';}
+  else $('presetInfo').textContent='Choose your own resolution and frame rate. H.264 MP4 / AAC 48 kHz.';
+}
+$('platformPreset').addEventListener('change',applySocialPreset);
+['resolution','fps'].forEach(id=>$(id).addEventListener('change',()=>{$('platformPreset').value='custom';applySocialPreset();}));
+applySocialPreset();
+
+
 function fitTimeline() {
   const area = $('trackArea');
   const end = Math.max(1, ...clips.map(c => c.start + c.duration));
@@ -184,7 +208,7 @@ $('exportBtn').onclick=async()=>{
   const output=await window.mir.saveExportPath();if(!output)return;
   $('status').textContent='Rendering…';$('exportBtn').disabled=true;
   try{
-    await window.mir.exportMp4({output,clips:videoClips,audioClips,fps:Number($('fps').value),resolution:$('resolution').value});
+    await window.mir.exportMp4({output,clips:videoClips,audioClips,fps:Number($('fps').value),resolution:$('resolution').value,quality:Number($('quality').value)});
     toast('Export complete: '+output);$('status').textContent='Export complete';
   }catch(e){toast(e.message);$('status').textContent='Export failed';}
   finally{$('exportBtn').disabled=false;}
